@@ -1,0 +1,17 @@
+{
+  "name": "Project Saigon — Bến Thành",
+  "short_name": "Saigon",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0c2126",
+  "theme_color": "#102f35",
+  "icons": [
+    {
+      "src": "index.icon.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}

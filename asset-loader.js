@@ -1,7 +1,7 @@
 // Reassemble only the two explicitly split Godot files, without a service worker.
 // Each chunk is below the hosting upload limit. The engine receives original bytes.
 (() => {
-  const assets = {"index.wasm":{"size":32012415,"mime":"application/wasm","sha256":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","parts":[{"file":"index.wasm.part00.bin","size":16777216,"sha256":"78ecfbbea4b4f707c4657616165cf852dbc983d277452b663772602dc25229ec"},{"file":"index.wasm.part01.bin","size":15235199,"sha256":"34abc62d782542e8a092c05529c3e28129de0e96f592a5fd54d70d74724430b3"}]},"index.pck":{"size":117284048,"mime":"application/octet-stream","sha256":"ad3c02410482327ca10b372b6b43eb5456ebb0b956e2175a1dc8558d24ba8984","parts":[{"file":"index.pck.mobile.part00.bin","size":16777216,"sha256":"996cf87ca35d3084d3e1ed5f386c824b6bd5ec3b1727d033ef405035c1b3f418"},{"file":"index.pck.mobile.part01.bin","size":16777216,"sha256":"8f381abd85f660b6e73e8a3d67cbee30a05893f95a6c9b86293c5b7029ef6eb2"},{"file":"index.pck.mobile.part02.bin","size":16777216,"sha256":"ab7747e33025718fba4c28ff42ae29fd7bfaf68f1d810e09d879c85984076648"},{"file":"index.pck.mobile.part03.bin","size":16777216,"sha256":"94be8da0a08799983f9af82650dfe829db3d87c60d733f613ca3a92e7af4fa66"},{"file":"index.pck.mobile.part04.bin","size":16777216,"sha256":"62de379b3e2148f3248d4fa08ee77da8301e542656bbd51a4066e5c7c8b33a2a"},{"file":"index.pck.mobile.part05.bin","size":16777216,"sha256":"61f57e821dbc30491db78149acb1295b6c38800e8b38c8c25594da806b4b1bae"},{"file":"index.pck.mobile.part06.bin","size":16620752,"sha256":"6324e172b5495b2b150c57c38b8649964885e63d83e6470d7abe10a376d0497c"}]}};
+  const assets = {"index.wasm":{"size":32012415,"mime":"application/wasm","sha256":"ff9a6dd128625680e56144c68144397c3ae8118f7b4af23ade85e5adee4446e0","parts":[{"file":"index.wasm.part00.bin","size":16777216,"sha256":"78ecfbbea4b4f707c4657616165cf852dbc983d277452b663772602dc25229ec"},{"file":"index.wasm.part01.bin","size":15235199,"sha256":"34abc62d782542e8a092c05529c3e28129de0e96f592a5fd54d70d74724430b3"}]},"index.pck":{"size":117288624,"mime":"application/octet-stream","sha256":"91f99972f1d06a0b7e66e07910d892c8b1c3c3e7b4eacf6299fa958eaf0ad8aa","parts":[{"file":"index.pck.compact.part00.bin","size":16777216,"sha256":"30992c731e2294eb72ae1a008be61e38d2d7528425b1d1d45a3b244fe8079cd6"},{"file":"index.pck.compact.part01.bin","size":16777216,"sha256":"e73cde895f500aed67d6c221ae84205dd65e40630aa11df450c82e478db76b32"},{"file":"index.pck.compact.part02.bin","size":16777216,"sha256":"fe613f5947eb4522029793afbdf21d43f8e93cf5e0f5e2b186795a46ce4cbe85"},{"file":"index.pck.compact.part03.bin","size":16777216,"sha256":"db45d78613ac143ba03f8072004b77d7b3bba06061005791f4c256d380d777f2"},{"file":"index.pck.compact.part04.bin","size":16777216,"sha256":"0cacab91d4d149a3882b4f4002eac424342818999972ef9cc99eeca9911d82d7"},{"file":"index.pck.compact.part05.bin","size":16777216,"sha256":"b5e3e26a28e9ed665ba708e4697fcf44892092432e846b4c92850d0d649d648a"},{"file":"index.pck.compact.part06.bin","size":16625328,"sha256":"d46d0e661e2873970e9480c39ab983647e472929fbf41ef985ecb1504d5338f0"}]}};
   const originalFetch = window.fetch.bind(window);
   const base = new URL('./', document.baseURI);
   const paths = new Map(Object.keys(assets).map(name => [new URL(name, base).href, assets[name]]));
@@ -30,14 +30,32 @@
     const asset = paths.get(url.href);
     if (!asset || method !== 'GET') return originalFetch(input, init);
     const signal = init?.signal || (input instanceof Request ? input.signal : undefined);
-    let index = 0;
+    // One chunk ahead on desktop or a device reporting at least 4 GB.
+    // Low/unknown-memory touch devices remain sequential; never buffer the whole PCK.
+    const touch = navigator.maxTouchPoints > 0;
+    const lanes = !touch || (navigator.deviceMemory || 0) >= 4 ? 2 : 1;
+    let next = 0;
+    const pending = [];
+    let canceled = false;
+    function prefetch() {
+      while (!canceled && next < asset.parts.length && pending.length < lanes) {
+        const part = asset.parts[next++];
+        // Convert rejections into a value until the corresponding chunk is consumed.
+        pending.push(getChunk(part, signal).then(bytes => ({bytes}), error => ({error})));
+      }
+    }
     const stream = new ReadableStream({
       async pull(controller) {
-        if (index >= asset.parts.length) { controller.close(); return; }
-        try { controller.enqueue(await getChunk(asset.parts[index++], signal)); }
-        catch (error) { controller.error(error); }
-      }
-    });
+        prefetch();
+        if (!pending.length) { controller.close(); return; }
+        const result = await pending.shift();
+        if (canceled) return;
+        if (result.error) { canceled = true; controller.error(result.error); return; }
+        controller.enqueue(result.bytes);
+        prefetch();
+      },
+      cancel() { canceled = true; pending.length = 0; }
+    }, {highWaterMark:0});
     return Promise.resolve(new Response(stream, {status: 200, headers: {'Content-Type':asset.mime,'Content-Length':String(asset.size)}}));
   };
 })();

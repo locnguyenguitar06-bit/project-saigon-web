@@ -1,9 +1,7 @@
 # Project Saigon — Bến Thành (Web)
-
-Bản chạy trực tiếp trên trình duyệt, chỉ gồm Bến Thành. Bản này không bao gồm Hẻm 42, mã nguồn PC hay dữ liệu người chơi. Dùng máy tính hoặc điện thoại và trình duyệt hỗ trợ WebGL 2.0/WebAssembly. Lần tải đầu khoảng 149 MB; vui lòng chờ tải xong.
-
-**Điều khiển:** bấm vào game để khóa chuột; WASD di chuyển, E tương tác, F lên/xuống xe, M bản đồ, B giao hàng, P tạm dừng, Esc nhả chuột. Lưu tiến trình trong trình duyệt. Trên thiết bị cảm ứng: joystick trái, vuốt vùng trống để xoay camera, các nút tiếng Việt cho tương tác, xe, bản đồ, đơn hàng và menu. Nên xoay ngang. Đã kiểm thử bằng Chrome giả lập cảm ứng; chưa chứng nhận trên mọi điện thoại.
-
-Tài nguyên bản đồ: © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright). [Dữ liệu và thông báo giấy phép bản đồ](Map-ODbL.zip). [Godot notices](Godot-Notices.txt), [DejaVu license](DejaVu-LICENSE.txt).
-
-Các phần `index.wasm.part*.bin` và `index.pck.part*.bin` được nối nguyên byte trong trình duyệt để phù hợp giới hạn file của hosting tĩnh.
+Bản chơi trực tiếp trên trình duyệt chỉ gồm Bến Thành, không Hẻm 42, mã nguồn PC hoặc save cá nhân. Hỗ trợ WebGL 2.0 và WebAssembly; tải lần đầu khoảng 149 MB trước nén HTTP.
+- Desktop: WASD, E, F, M, B, P, Esc; chuột xoay camera.
+- Mobile: chạm Bắt đầu để yêu cầu toàn màn hình/landscape (phụ thuộc trình duyệt); ưu tiên xoay ngang. Joystick nổi vùng trái dưới, kéo xa để chạy, vuốt vùng trống để xoay camera, chạm minimap để mở bản đồ. Nhảy/Phanh, nút tương tác/lên xuống xe chỉ xuất hiện theo ngữ cảnh; nút ba chấm mở các chức năng khác, gồm chế độ cận chiến và nâng cao. Cấu hình đồ họa Trung bình dành cho profile mobile mới; vẫn đổi Cao/Thấp trong menu.
+- Lưu trong trình duyệt. Chưa chứng nhận mọi thiết bị vật lý.
+Tài nguyên bản đồ: © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright), [dữ liệu và giấy phép](Map-ODbL.zip). [Godot notices](Godot-Notices.txt), [DejaVu license](DejaVu-LICENSE.txt).
+WASM/PCK được ghép đúng byte sau SHA-256 từng phần. GitHub Pages đã gzip khi truyền; chỉ dùng prefetch có giới hạn, thiết bị touch không báo RAM hoặc thấp dùng tuần tự.
