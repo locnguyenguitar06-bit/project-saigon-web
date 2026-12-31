@@ -5,3 +5,5 @@ Bản chơi trực tiếp trên trình duyệt chỉ gồm Bến Thành, không 
 - Lưu trong trình duyệt. Chưa chứng nhận mọi thiết bị vật lý.
 Tài nguyên bản đồ: © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright), [dữ liệu và giấy phép](Map-ODbL.zip). [Godot notices](Godot-Notices.txt), [DejaVu license](DejaVu-LICENSE.txt).
 WASM/PCK được ghép đúng byte sau SHA-256 từng phần. GitHub Pages đã gzip khi truyền; chỉ dùng prefetch có giới hạn, thiết bị touch không báo RAM hoặc thấp dùng tuần tự.
+
+- Mobile smooth: independent touch positions, capped high-DPR backing buffer, adaptive render scale and economy tier (ambient population, view distance, shadows) during sustained overload. Desktop unchanged.
