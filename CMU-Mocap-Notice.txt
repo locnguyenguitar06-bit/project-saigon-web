@@ -1,0 +1,9 @@
+Project Saigon – motion capture attribution
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+
+Sources: Carnegie Mellon University Graphics Lab Motion Capture Database, trials 02_05, 02_07, 10_05, 14_01; BVH conversion by Bruce Hahne.
+https://mocap.cs.cmu.edu/
+https://github.com/Shriinivas/cmubvh
+Only original game-specific retargeted animation curves are included in the game; no source videos or raw BVH data are distributed.
